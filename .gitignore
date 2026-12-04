@@ -1,0 +1,24 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter & testing caches
+.ipynb_checkpoints/
+.pytest_cache/
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Note: Do NOT ignore .npz model files or results_*.json files,
+# as they are required final submission deliverables.

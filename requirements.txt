@@ -1,0 +1,6 @@
+numpy
+pyserial
+matplotlib
+torch
+jupyter
+ipykernel
