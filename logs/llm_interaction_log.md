@@ -9,3 +9,13 @@ Record meaningful AI assistance (what was asked, what the LLM answered, what was
 - **Verification / Where It Was Wrong**:
 
 ---
+
+
+## 2026-12-06 — Phase 1 Quantiser & Bit-Exact `mlp.h` Alignment
+- **Date / Member**: 2026-12-06 / Rakshith Raghavendra
+- **Question / Prompt**: How to align custom NumPy `int_forward()` and PyTorch `fake_quant()` with `edge_ai_assignment3_4/doorbell_gesture/mlp.h` and `export_model.py` so that 8-bit integer inference matches the ESP32-S3 `c` kernel bit-for-bit, and how to verify all 4 `.npz` exports without overwriting the pre-loaded `demo` `model.h`.
+- **LLM Response Summary**:
+  1. Verified from `mlp.h` lines 116–124 and `export_model.py` lines 95–96 that the board computes `int32` accumulation followed by `float32` `floorf((float)acc * REQUANT[l] + 0.5f)` clamped to `[0, 127]`, and `scores = (float)acc * OUT_SCALE`. Matched this in NumPy using `np.float32` for `M`, `0.5`, `acc.astype(np.float32)`, and `out_scale`.
+  2. Verified `fake_quant(x, maxabs, bits)` must accept both scalar `float` (`act_max[i]`) and 0-D `torch.Tensor` (`fc.weight.detach().abs().max()`) and apply `x + (q - x).detach()` for STE gradient flow.
+  3. Used `export_model.py <model>.npz --out <scratch_path>` to run full schema/dtype/range validation on all 4 `.npz` files without touching `doorbell_gesture/model.h`.
+- **Verification / Where It Was Wrong**: All checks verified directly against `mlp.h`, `export_model.py`, and executed notebook outputs (`float 0.875`, `int8 PTQ 0.858` with `97.5%` window agreement, `ptq2 0.425` -> `qat2 0.667`, all 4 `export_model.py` dry runs exited 0). No errors or discrepancies found.
