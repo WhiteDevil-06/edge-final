@@ -3,7 +3,7 @@
 | Member | Role / Phase | Assigned Tasks | Status | Key Deliverables |
 |---|---|---|---|---|
 | **Rakshith Raghavendra** | Phase 1: Dataset & Model Development | Tasks 1–5 (TODOs 1–4) | Completed | Completed Tasks 1–5, 4 `.npz` models, `gestures.png`, `ptq_vs_qat.png`, math explanations (`report/phase1_report_rakshith.md`) |
-| **Siddharth Dhanush R.** | Phase 2: Embedded Deployment — Part A | Task 6 (`float`, `ptq8`, export & link) | Pending | Demo board check, `float` & `ptq8` export/upload/verification, deployment docs |
+| **Siddharth Dhanush R.** | Phase 2: Embedded Deployment — Part A | Task 6 (`float`, `ptq8`, export & link) | Completed | Demo board check, `board_link.py` USB-CDC chunked streaming fix, `float` & `ptq8` export/upload/verification (`results_float.json`, `results_ptq8.json`), deployment logs |
 | **Saakshi V P** | Phase 2: Embedded Deployment — Part B | Task 6 (`ptq2`, `qat2`, all 4 board runs) | Pending | All 4 `results_*.json` verified, Python-vs-board agreement check, error log |
 | **Monica K G** | Phase 3: Hardware Performance & Optimization | Tasks 7–9 | Pending | Placement (`placement.png`), ESP-NN kernel benchmarks, `verdict.png`, final recommendation |
 
