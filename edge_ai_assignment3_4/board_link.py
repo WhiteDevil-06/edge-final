@@ -75,6 +75,14 @@ class Board:
         if zlib.crc32(hdr + payload) != crc: raise IOError("bad CRC from the board")
         return kind, seq, payload
 
+    def _write_chunked(self, pkt, chunk=64, delay=0.001):
+        """Write a binary frame in small USB-CDC chunks to avoid overflowing ESP32-S3 HWCDC's 256-byte RX queue."""
+        for j in range(0, len(pkt), chunk):
+            self.s.write(pkt[j:j + chunk])
+            self.s.flush()
+            if j + chunk < len(pkt):
+                time.sleep(delay)
+
     def stream(self, windows):
         """Send windows one by one; return [{'cls', 'us', 'scores'}] in the same order, plus the summary text."""
         r = self.cmd("STREAM")
@@ -82,12 +90,12 @@ class Board:
         out = []
         for i, w in enumerate(windows):
             w = np.asarray(w, dtype="<i2")
-            self.s.write(frame("D", i, w.tobytes()))
+            self._write_chunked(frame("D", i, w.tobytes()))
             kind, seq, p = self._read_frame()
             if kind != "P" or seq != i: raise IOError(f"expected prediction {i}, got {kind} {seq}")
             us, cls, n = struct.unpack("<IBB", p[4:10])
             out.append(dict(cls=cls, us=us, scores=list(struct.unpack(f"<{n}f", p[10:10 + 4 * n]))))
-        self.s.write(frame("E", len(windows)))
+        self._write_chunked(frame("E", len(windows)))
         kind, _, p = self._read_frame()
         return out, p.decode(errors="replace")
 
