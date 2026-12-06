@@ -33,3 +33,15 @@ Record actual errors encountered during notebook execution, model export, Arduin
     - `demo`: `c=0.917`, `ansi=0.925`, `simd=0.925`, all `flash`/`sram`/`psram` warm & cold benchmarks passed.
     - `float`: `c=0.875` (`120/120` match with laptop `float_forward`), saved `results_float.json`.
     - `ptq8`: `c/ansi/simd=0.858` (`120/120` match with laptop `int_forward` and across all 3 kernels), saved `results_ptq8.json`.
+
+---
+
+## 2026-12-06 — Phase 2 Part B (`ptq2` & `qat2`) Verification & ESP-NN Kernel Divergence Note
+- **Date / Member**: 2026-12-06 / Saakshi V P
+- **Component**: `ptq2` and `qat2` deployment on `COM7` (`doorbell_gesture/model.h`, `mlp.h`, `doorbell_gesture.ipynb` Cell 26)
+- **Observation**:
+  - `ptq2` (`c`: `0.425`, `120/120` laptop match) dropped slightly on `ansi`/`simd` (`0.408`, `107/120` match with `c`).
+  - `qat2` (`c`: `0.667`, `120/120` laptop match) dropped slightly on `ansi`/`simd` (`0.633`, `102/120` match with `c`).
+  - `ptq8` had `120/120` agreement across `c`, `ansi`, and `simd` (`0.858`).
+- **Root Cause**: Expected hardware-vs-software arithmetic difference documented in `mlp.h` and Task 8: `c` requantises with a single `float32` multiply `floorf(acc * REQUANT[l] + 0.5f)`, whereas ESP-NN (`ansi`/`simd`) converts `REQUANT[l]` into fixed-point `(qMult, qShift)` and rounds twice. Low-bit (`2`-bit) models have smaller class margins near decision boundaries, so tiny rounding differences flip more borderline windows than at `8` bits.
+- **Verification**: All 4 `results_*.json` schemas validated (`team=1`, `place_errors={}`, `bench` rows `6` for `float` and `18` each for `ptq8`/`ptq2`/`qat2`), and Task 6 Cell 26 output recorded in `edge_ai_assignment3_4/doorbell_gesture.ipynb`.

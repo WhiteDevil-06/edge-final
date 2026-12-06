@@ -30,3 +30,14 @@ Record meaningful AI assistance (what was asked, what the LLM answered, what was
   2. Diagnosed `why=timeout frames_ok=0` in `cmdStream()` by inspecting ESP32 core `3.3.12` `HWCDC.cpp` (default `256`-byte `rx_queue`) and fixed `board_link.py` (`_write_chunked` with 64-byte chunks + `1 ms` pacing) without editing `doorbell_gesture.ino` or `mlp.h`.
   3. Exported, flashed, and benchmarked `model_float.npz` (`results_float.json`) and `model_ptq8.npz` (`results_ptq8.json`) on `COM7`.
 - **Verification / Where It Was Wrong**: Verified directly on physical ESP32-S3 (`COM7`): `demo` passed (`c=0.917`, `ansi/simd=0.925`); `float` passed (`c=0.875`, `120/120` laptop agreement); `ptq8` passed (`c/ansi/simd=0.858`, `120/120` laptop agreement, `sram simd warm=636.2 us`). No inaccuracies observed.
+
+---
+
+## 2026-12-06 — Phase 2 Part B: `ptq2` & `qat2` Deployment, Validation & Task 6 Notebook Execution
+- **Date / Member**: 2026-12-06 / Saakshi V P
+- **Question / Prompt**: Export, flash, and measure `model_ptq2.npz` and `model_qat2.npz` on `COM7`, validate all 4 `results_*.json` files against Python `float_forward` / `int_forward`, execute Task 6 Cell 26 in `doorbell_gesture.ipynb`, and draft Q6.
+- **LLM Response Summary**:
+  1. Exported, flashed, and benchmarked `ptq2` (`results_ptq2.json`) and `qat2` (`results_qat2.json`) on `COM7`.
+  2. Verified `120/120` Python-to-board `c` kernel agreement across all 4 models (`float`, `ptq8`, `ptq2`, `qat2`) and confirmed `ptq2`/`qat2` ESP-NN (`ansi`/`simd`) boundary flips (`107/120` and `102/120`).
+  3. Verified Python 3.13 `torch` reproduces Phase 1 weights identically (`max |P[0][0] - model_float W0| = 0.0`) and recorded Cell 26 output in `doorbell_gesture.ipynb` plus Q6 writeup in `report/phase2_report_deployment.md`.
+- **Verification / Where It Was Wrong**: All metrics verified directly from hardware runs on `COM7`, `results_*.json` files, and executed Task 6 cell output. No errors observed.
