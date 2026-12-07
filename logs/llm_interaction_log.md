@@ -41,3 +41,14 @@ Record meaningful AI assistance (what was asked, what the LLM answered, what was
   2. Verified `120/120` Python-to-board `c` kernel agreement across all 4 models (`float`, `ptq8`, `ptq2`, `qat2`) and confirmed `ptq2`/`qat2` ESP-NN (`ansi`/`simd`) boundary flips (`107/120` and `102/120`).
   3. Verified Python 3.13 `torch` reproduces Phase 1 weights identically (`max |P[0][0] - model_float W0| = 0.0`) and recorded Cell 26 output in `doorbell_gesture.ipynb` plus Q6 writeup in `report/phase2_report_deployment.md`.
 - **Verification / Where It Was Wrong**: All metrics verified directly from hardware runs on `COM7`, `results_*.json` files, and executed Task 6 cell output. No errors observed.
+
+---
+
+## 2026-12-07 — Phase 3: Hardware Placement, ESP-NN Analysis & Final Verdict (Tasks 7–9)
+- **Date / Member**: 2026-12-07 / Monica K G
+- **Question / Prompt**: Execute Tasks 7–9 in `doorbell_gesture.ipynb` using all 4 `results_*.json` files, generate `placement.png` and `verdict.png`, explain why warm and cold times were similar on this model (`Q7`), and determine the final deployment verdict (`Q13`).
+- **LLM Response Summary**:
+  1. Executed Tasks 7–9 (`Cells 29, 32, 35`) and embedded stdout + `placement.png` / `verdict.png` outputs into `edge_ai_assignment3_4/doorbell_gesture.ipynb`.
+  2. Verified ESP32-S3 DCache size (`32 KB` default, configurable up to `64 KB`) against model sizes (`41,048 B` and `162,968 B`): because both exceed `32 KB`, even warm Flash/PSRAM runs thrash DCache, explaining the large `sram` vs. `psram` vs. `flash` gap (`636.2 us` vs. `1253.9 us` vs. `2084.2 us` for `ptq8 simd`) alongside the smaller `~1–17 us` warm-vs-cold delta.
+  3. Computed `5.13×` SIMD speedup over `c` (`1.46×` `ansi` over `c`) and selected `ptq8 + sram + simd` (`0.858` acc, `41,048 B`, `636.2 us`) as the production configuration (`report/phase3_report_hardware.md`, Q7–Q13).
+- **Verification / Where It Was Wrong**: All numbers verified directly against `results_float.json`, `results_ptq8.json`, `results_ptq2.json`, `results_qat2.json`, and generated notebook outputs (`exec=15..17`). No inaccuracies observed.
