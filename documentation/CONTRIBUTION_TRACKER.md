@@ -12,5 +12,5 @@
 - [x] Completed `edge_ai_assignment3_4/doorbell_gesture.ipynb` with all outputs
 - [x] 4 `.npz` model files (`model_float.npz`, `model_ptq8.npz`, `model_ptq2.npz`, `model_qat2.npz`)
 - [x] 4 `results_*.json` files from actual ESP32-S3 hardware runs
-- [ ] PDF report (plots, tables, Q1–Q13, TODO explanations, debugging & LLM logs, contributions)
+- [x] PDF report (plots, tables, Q1–Q13, TODO explanations, debugging & LLM logs, contributions)
 - [ ] 3–5 min demonstration video on Google Drive (anyone with link, all 4 members speak)
